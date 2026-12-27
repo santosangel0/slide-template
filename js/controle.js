@@ -132,6 +132,7 @@ function aoReceber(msg) {
     if (mudou) {
       // Cada gravação pertence a um slide: mudar de slide encerra a atual.
       gravacao?.parar();
+      cursor = null; // a apresentação esconde o ponto ao mudar de slide
       mostrarRoteiro();
       mostrarEnsaio();
     }
@@ -164,13 +165,19 @@ setInterval(mostrarTempo, 250);
 const touchpad = $('touchpad');
 let ultimoEnvio = 0;
 let envioPendente = null;
-let posicao = null;
+let posicao = null; // enquanto o dedo move o ponto
+let laserMouse = false; // modo "Mouse": o ponto interage com o slide e fica no lugar ao soltar
+let cursor = null; // última posição no modo "Mouse"
+let toque = null; // início do toque atual no modo "Mouse"
+
+const TOQUE_MOVIMENTO_PX = 8;
+const TOQUE_DURACAO_MS = 400;
 
 function enviarLaser() {
   clearTimeout(envioPendente);
   envioPendente = null;
   ultimoEnvio = performance.now();
-  sessao.enviar(mensagem.laser(posicao.x, posicao.y, true));
+  sessao.enviar(mensagem.laser(posicao.x, posicao.y, true, { mouse: laserMouse }));
 }
 
 function moverLaser(nova) {
@@ -201,13 +208,47 @@ function posicaoDoDedo(e) {
 touchpad.addEventListener('pointerdown', (e) => {
   if (!e.isPrimary) return;
   touchpad.setPointerCapture(e.pointerId);
-  moverLaser(posicaoDoDedo(e));
+  // No modo "Mouse", espera para saber se é um toque (clique) ou um arrasto.
+  if (laserMouse) toque = { x: e.clientX, y: e.clientY, inicio: performance.now() };
+  else moverLaser(posicaoDoDedo(e));
 });
 touchpad.addEventListener('pointermove', (e) => {
-  if (posicao && e.isPrimary) moverLaser(posicaoDoDedo(e));
+  if (!e.isPrimary) return;
+  const arrastou = toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > TOQUE_MOVIMENTO_PX;
+  if (posicao || arrastou) moverLaser(posicaoDoDedo(e));
 });
-for (const evento of ['pointerup', 'pointercancel']) {
-  touchpad.addEventListener(evento, (e) => e.isPrimary && soltarLaser());
+touchpad.addEventListener('pointerup', (e) => {
+  if (!e.isPrimary) return;
+  if (!toque) return soltarLaser();
+  if (posicao) pousarCursor();
+  else if (performance.now() - toque.inicio < TOQUE_DURACAO_MS) {
+    // O clique vale onde o cursor está, não embaixo do dedo, que não enxerga o slide.
+    cursor ??= posicaoDoDedo(e);
+    sessao.enviar(mensagem.laser(cursor.x, cursor.y, true, { mouse: true, clique: true }));
+  }
+  toque = null;
+});
+touchpad.addEventListener('pointercancel', (e) => {
+  if (!e.isPrimary) return;
+  if (!toque) return soltarLaser();
+  if (posicao) pousarCursor();
+  toque = null;
+});
+
+/** Fim do arrasto no modo "Mouse": o cursor fica onde está. */
+function pousarCursor() {
+  if (envioPendente) enviarLaser();
+  cursor = posicao;
+  posicao = null;
+}
+
+for (const botao of document.querySelectorAll('[name=laser]')) {
+  botao.addEventListener('change', () => {
+    laserMouse = botao.value === 'mouse';
+    cursor = null;
+    $('dica-laser').textContent = laserMouse ? 'Arraste para mover, toque para clicar' : 'Arraste para apontar';
+    sessao.enviar(mensagem.laser(0.5, 0.5, false));
+  });
 }
 
 /* ---------- Roteiro ---------- */

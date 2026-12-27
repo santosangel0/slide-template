@@ -2,6 +2,7 @@
 import { GRAVAR, TIPO, formatarCodigo, mensagem } from './protocolo.js';
 import { criarSessao } from './sessao.js';
 import { Cronometro, formatarTempo } from './cronometro.js';
+import { criarCursor } from './cursor.js';
 import { LaserPlugin } from './laser-plugin.js';
 
 // A visão do apresentador e o modo de impressão carregam o deck de novo; só o principal pareia.
@@ -12,6 +13,12 @@ function iniciar() {
   const Reveal = window.Reveal;
   Reveal.registerPlugin(LaserPlugin());
   const laser = () => Reveal.getPlugin('laser');
+  const cursor = criarCursor(Reveal.getSlidesElement());
+
+  function esconderLaser() {
+    laser()?.esconder();
+    cursor.sair();
+  }
 
   const tela = montarTela();
   const cronometro = new Cronometro();
@@ -31,7 +38,7 @@ function iniciar() {
       enviarTimer();
     },
     aoDesconectar() {
-      laser()?.esconder();
+      esconderLaser();
       tela.gravando.hidden = true;
     },
     aoReceber(msg) {
@@ -43,8 +50,17 @@ function iniciar() {
           Reveal.prev();
           break;
         case TIPO.LASER:
-          if (msg.ativo) laser()?.mover(msg.x, msg.y);
-          else laser()?.esconder();
+          if (!msg.ativo) {
+            esconderLaser();
+            break;
+          }
+          laser()?.mover(msg.x, msg.y, msg.mouse);
+          if (msg.clique) {
+            laser()?.piscar();
+            cursor.clicar(msg.x, msg.y);
+          } else if (msg.mouse) {
+            cursor.mover(msg.x, msg.y);
+          }
           break;
         case TIPO.TIMER:
           cronometro.aplicar(msg.acao);
@@ -75,7 +91,10 @@ function iniciar() {
   }
 
   Reveal.on('ready', enviarSlide);
-  Reveal.on('slidechanged', enviarSlide);
+  Reveal.on('slidechanged', () => {
+    esconderLaser();
+    enviarSlide();
+  });
   Reveal.addKeyBinding({ keyCode: 67, key: 'C', description: 'Mostrar ou ocultar o código do controle' }, () => {
     tela.painel.hidden = !tela.painel.hidden;
   });

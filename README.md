@@ -10,7 +10,10 @@ Slides em Quarto (revealjs) e uma página estática que transforma o celular em 
 
 Pareie antes de projetar: enquanto nenhum celular conectou, qualquer pessoa que leia o QR code pode assumir o controle.
 
-Para usar o laser, arraste o dedo na área de toque.
+O laser tem dois modos, escolhidos em dois botões acima da área de toque:
+
+- **Apontar:** arraste o dedo para mover o ponto. Ele some quando você solta.
+- **Mouse:** o ponto interage com o slide, como o mouse do notebook. Arraste sobre um gráfico para ver as informações; ao soltar, o ponto fica no lugar. Um toque rápido clica onde o ponto está, por exemplo na legenda. Para esconder o ponto, volte para **Apontar** ou mude de slide. Arrastar para dar zoom em um gráfico continua só pelo mouse do notebook.
 
 ## Editar
 
@@ -98,6 +101,7 @@ Com a apresentação aberta no notebook e o Chrome para Android no celular:
 - [ ] Parear pelo QR code, avançar, voltar e conferir o número do slide
 - [ ] Iniciar e pausar o cronômetro; os dois mostram o mesmo tempo
 - [ ] Arrastar no touchpad; o ponto acompanha o dedo
+- [ ] No modo **Mouse**, arrastar sobre um gráfico e tocar na legenda
 - [ ] Deixar o celular parado por alguns minutos; a tela continua acesa
 - [ ] Em **Ensaiar**, entrar no Google, gravar e parar
 - [ ] Conferir `slide-NN.webm` e `slide-NN.txt` no Drive, em `apresentacao-ensaios/AAAA-MM-DD/`

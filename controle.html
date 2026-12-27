@@ -51,6 +51,8 @@
   .modos { display: flex; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; margin: 0; padding: 0; }
   .modos label { flex: 1; display: grid; place-items: center; min-height: 44px; color: var(--fraco); }
   .modos input { position: absolute; opacity: 0; width: 0; }
+  .modos.pequeno { width: 200px; margin: 0 auto 10px; font-size: 14px; }
+  .modos.pequeno label { min-height: 40px; }
   .modos label:has(:checked) { background: var(--linha); color: var(--texto); }
   .modos label:has(:focus-visible) { outline: 3px solid var(--acao); outline-offset: -3px; }
 
@@ -116,7 +118,11 @@
   </div>
 
   <div id="painel-apresentar">
-    <div id="touchpad">Arraste para usar o laser</div>
+    <div class="modos pequeno" role="radiogroup" aria-label="Laser">
+      <label><input type="radio" name="laser" value="apontar" autocomplete="off" checked>Apontar</label>
+      <label><input type="radio" name="laser" value="mouse" autocomplete="off">Mouse</label>
+    </div>
+    <div id="touchpad"><span id="dica-laser">Arraste para apontar</span></div>
   </div>
 
   <div id="painel-ensaiar" hidden>

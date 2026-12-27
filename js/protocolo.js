@@ -43,20 +43,22 @@ export const mensagem = {
   prev: () => ({ tipo: TIPO.PREV }),
   /** `indice` começa em 1. */
   slide: (indice, total) => ({ tipo: TIPO.SLIDE, indice, total }),
-  laser: (x, y, ativo) => ({ tipo: TIPO.LASER, x, y, ativo }),
+  /** `mouse`: o ponto também interage com o slide. `clique`: clica nessa posição. */
+  laser: (x, y, ativo, { mouse = false, clique = false } = {}) => ({ tipo: TIPO.LASER, x, y, ativo, mouse, clique }),
   /** O celular envia só a ação; a apresentação responde com o tempo decorrido (ms). */
   timer: (acao, decorrido) => ({ tipo: TIPO.TIMER, acao, ...(decorrido !== undefined && { decorrido }) }),
   gravar: (acao) => ({ tipo: TIPO.GRAVAR, acao }),
 };
 
 const entre0e1 = (n) => Number.isFinite(n) && n >= 0 && n <= 1;
+const opcional = (v) => v === undefined || typeof v === 'boolean';
 const inteiroPositivo = (n) => Number.isInteger(n) && n > 0;
 
 const VALIDADORES = {
   [TIPO.NEXT]: () => true,
   [TIPO.PREV]: () => true,
   [TIPO.SLIDE]: (m) => inteiroPositivo(m.indice) && inteiroPositivo(m.total),
-  [TIPO.LASER]: (m) => entre0e1(m.x) && entre0e1(m.y) && typeof m.ativo === 'boolean',
+  [TIPO.LASER]: (m) => entre0e1(m.x) && entre0e1(m.y) && typeof m.ativo === 'boolean' && opcional(m.mouse) && opcional(m.clique),
   [TIPO.TIMER]: (m) =>
     Object.values(TIMER).includes(m.acao) &&
     (m.decorrido === undefined || (Number.isFinite(m.decorrido) && m.decorrido >= 0)),

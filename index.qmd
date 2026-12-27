@@ -18,7 +18,8 @@ subtitle: "Troque este conteúdo em index.qmd"
 
 ## Apontar com o laser
 
-Arraste o dedo no touchpad do celular: o ponto aparece aqui.
+- **Apontar:** arraste o dedo e o ponto aparece aqui
+- **Mouse:** o ponto também abre as informações dos gráficos
 
 ## A pétala separa as três espécies de íris
 
