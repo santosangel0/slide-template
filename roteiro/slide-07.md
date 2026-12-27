@@ -1,0 +1,1 @@
+Obrigado. Abro para perguntas.

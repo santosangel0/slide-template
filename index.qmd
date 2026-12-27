@@ -18,8 +18,79 @@ subtitle: "Troque este conteúdo em index.qmd"
 
 ## Apontar com o laser
 
-Arraste o dedo no touchpad ou segure o botão e gire o celular.
+Arraste o dedo no touchpad do celular: o ponto aparece aqui.
+
+## A pétala separa as três espécies de íris
+
+```{r}
+library(highcharter)
+
+# Números em português: vírgula nos decimais.
+idioma <- getOption("highcharter.lang")
+idioma$decimalPoint <- ","
+idioma$thousandsSep <- "."
+idioma$resetZoom <- "Desfazer zoom"
+options(highcharter.lang = idioma)
+
+# As mesmas cores para as mesmas espécies nos dois gráficos.
+cores <- c("#257de0", "#f47230", "#00b894")
+
+estilo <- function(grafico) {
+  grafico |>
+    hc_colors(cores) |>
+    hc_size(width = 1280, height = 540) |>
+    hc_chart(style = list(fontFamily = "Lato, sans-serif", fontSize = "18px")) |>
+    hc_legend(
+      align = "left", verticalAlign = "top",
+      itemStyle = list(fontSize = "20px", fontWeight = "normal", color = "#191919")
+    ) |>
+    hc_tooltip(style = list(fontSize = "18px")) |>
+    hc_credits(enabled = FALSE)
+}
+
+titulo <- function(texto) list(text = texto, style = list(fontSize = "18px", color = "#666666"))
+rotulos <- list(style = list(fontSize = "16px", color = "#666666"))
+
+hchart(iris, "scatter", hcaes(Petal.Length, Petal.Width, group = Species)) |>
+  estilo() |>
+  hc_chart(zoomType = "xy") |>
+  hc_plotOptions(scatter = list(marker = list(radius = 6, lineWidth = 1, lineColor = "#ffffff"))) |>
+  hc_xAxis(title = titulo("Comprimento da pétala (cm)"), labels = rotulos) |>
+  hc_yAxis(title = titulo("Largura da pétala (cm)"), labels = rotulos, gridLineColor = "#ececec") |>
+  hc_tooltip(
+    headerFormat = "<b>{series.name}</b><br>",
+    pointFormat = "Comprimento: {point.x:.1f} cm<br>Largura: {point.y:.1f} cm"
+  )
+```
+
+## A largura da sépala quase não muda
+
+```{r}
+medidas <- c(
+  Petal.Length = "Comprimento da pétala", Petal.Width = "Largura da pétala",
+  Sepal.Length = "Comprimento da sépala", Sepal.Width = "Largura da sépala"
+)
+medias <- aggregate(. ~ Species, iris, mean)
+
+grafico <- highchart() |>
+  hc_chart(type = "column") |>
+  hc_xAxis(categories = unname(medidas), labels = list(style = list(fontSize = "18px", color = "#191919"))) |>
+  hc_yAxis(title = titulo("Média (cm)"), labels = rotulos, gridLineColor = "#ececec")
+
+for (i in seq_len(nrow(medias))) {
+  grafico <- grafico |>
+    hc_add_series(name = as.character(medias$Species[i]), data = round(unlist(medias[i, names(medidas)], use.names = FALSE), 1))
+}
+
+grafico |>
+  estilo() |>
+  hc_plotOptions(column = list(
+    borderRadius = 4, borderWidth = 0, pointPadding = 0.04, groupPadding = 0.14,
+    dataLabels = list(enabled = TRUE, format = "{y:.1f}", style = list(fontSize = "16px", fontWeight = "normal", color = "#191919", textOutline = "none"))
+  )) |>
+  hc_tooltip(shared = TRUE, valueSuffix = " cm")
+```
 
 ## Fim
 
-O roteiro deste slide está em `roteiro/slide-05.md`.
+O roteiro deste slide está em `roteiro/slide-07.md`.

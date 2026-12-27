@@ -4,7 +4,6 @@ import {
 } from './protocolo.js';
 import { parear } from './sessao.js';
 import { Cronometro, formatarTempo } from './cronometro.js';
-import { acompanharMovimento, detectarSensor } from './giroscopio.js';
 import { Roteiro, gravarNoGitHub } from './roteiro.js';
 import {
   diaLocal, entrarNoGoogle, enviarAoDrive, iniciarGravacao, temAcessoGoogle, transcrever,
@@ -210,29 +209,6 @@ touchpad.addEventListener('pointermove', (e) => {
 for (const evento of ['pointerup', 'pointercancel']) {
   touchpad.addEventListener(evento, (e) => e.isPrimary && soltarLaser());
 }
-
-// Laser por movimento: vale enquanto o botão está pressionado, e cada toque recomeça do centro.
-const apontar = $('apontar');
-let pararMovimento = null;
-
-detectarSensor(() => (apontar.hidden = false));
-
-apontar.addEventListener('pointerdown', (e) => {
-  if (!e.isPrimary) return;
-  apontar.setPointerCapture(e.pointerId);
-  apontar.classList.add('ativo');
-  pararMovimento = acompanharMovimento(moverLaser);
-});
-for (const evento of ['pointerup', 'pointercancel']) {
-  apontar.addEventListener(evento, () => {
-    pararMovimento?.();
-    pararMovimento = null;
-    apontar.classList.remove('ativo');
-    soltarLaser();
-  });
-}
-// Segurar o dedo não pode abrir o menu do Android.
-apontar.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- Roteiro ---------- */
 

@@ -10,6 +10,13 @@ project:
 
 lang: pt-BR
 
+# Guarda em _freeze/ o resultado dos blocos de R; o GitHub publica sem ter R instalado.
+execute:
+  freeze: auto
+  echo: false
+  warning: false
+  message: false
+
 format:
   revealjs:
     theme: [simple]

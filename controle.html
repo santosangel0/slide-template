@@ -55,8 +55,7 @@
   .modos label:has(:focus-visible) { outline: 3px solid var(--acao); outline-offset: -3px; }
 
   #touchpad { aspect-ratio: 16 / 9; max-height: 32dvh; margin: 0 auto; width: min(100%, 32dvh * 16 / 9); display: grid; place-items: center; border: 1px solid var(--linha); border-radius: 10px; background: var(--area); color: var(--fraco); touch-action: none; user-select: none; }
-  #apontar { display: block; width: 100%; min-height: 56px; margin-top: 10px; touch-action: none; user-select: none; }
-  #apontar.ativo, #touchpad:active { border-color: var(--laser); }
+  #touchpad:active { border-color: var(--laser); }
 
   #painel-ensaiar { display: flex; flex-direction: column; gap: 10px; max-height: 52dvh; overflow-y: auto; }
   #gravar.gravando { border-color: var(--laser); color: var(--laser); font-variant-numeric: tabular-nums; }
@@ -118,7 +117,6 @@
 
   <div id="painel-apresentar">
     <div id="touchpad">Arraste para usar o laser</div>
-    <button id="apontar" hidden>Segure e gire o celular para apontar</button>
   </div>
 
   <div id="painel-ensaiar" hidden>
