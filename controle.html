@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#101216">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Controle da apresentação</title>
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script>
+<script async src="https://accounts.google.com/gsi/client"></script>
+<script type="module" src="js/controle.js"></script>
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #101216; --area: #1b1e25; --linha: #343944;
+    --texto: #f1f1ee; --fraco: #a5abb8; --acao: #ffd166; --erro: #ff9288; --laser: #ff3b3b;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.45 system-ui, sans-serif; overscroll-behavior: none; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { min-height: 48px; padding: 0 16px; border: 1px solid var(--linha); border-radius: 10px; background: var(--area); touch-action: manipulation; }
+  button:active { background: var(--linha); }
+  button:disabled { opacity: .45; }
+  :focus-visible { outline: 3px solid var(--acao); outline-offset: 2px; }
+  .principal { background: var(--acao); border-color: var(--acao); color: #17130a; font-weight: 600; }
+  .principal:active { background: #e6b94f; }
+  .discreto { background: none; border: 0; color: var(--fraco); padding: 0 10px; }
+  .erro { color: var(--erro); margin: 0; }
+  .erro:empty { display: none; }
+  input, textarea { width: 100%; padding: 12px; border: 1px solid var(--linha); border-radius: 10px; background: var(--area); }
+
+  #entrada { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 20px; max-width: 420px; margin: auto; padding: 24px; }
+  #entrada h1 { font-size: 26px; line-height: 1.2; margin: 0; }
+  #entrada p { margin: 0; color: var(--fraco); }
+  #entrada p.erro { color: var(--erro); }
+  #form-codigo { display: grid; gap: 12px; }
+  #codigo { font: 600 30px/1.2 ui-monospace, monospace; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+
+  #controle { height: 100dvh; display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 14px; max-width: 640px; margin: auto; }
+  .barra { display: flex; align-items: center; gap: 8px; }
+  .barra .meio { flex: 1; }
+  #slide { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #conexao { font-size: 14px; color: var(--fraco); }
+  #conexao.caiu { color: var(--erro); }
+  #tempo { font-size: 26px; font-variant-numeric: tabular-nums; }
+  #roteiro { flex: 1; min-height: 72px; margin: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.4; }
+  #roteiro.vazio { color: var(--fraco); }
+
+  .modos { display: flex; border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; margin: 0; padding: 0; }
+  .modos label { flex: 1; display: grid; place-items: center; min-height: 44px; color: var(--fraco); }
+  .modos input { position: absolute; opacity: 0; width: 0; }
+  .modos.pequeno { width: 200px; margin: 0 auto 10px; font-size: 14px; }
+  .modos.pequeno label { min-height: 40px; }
+  .modos label:has(:checked) { background: var(--linha); color: var(--texto); }
+  .modos label:has(:focus-visible) { outline: 3px solid var(--acao); outline-offset: -3px; }
+
+  #touchpad { aspect-ratio: 16 / 9; max-height: 32dvh; margin: 0 auto; width: min(100%, 32dvh * 16 / 9); display: grid; place-items: center; border: 1px solid var(--linha); border-radius: 10px; background: var(--area); color: var(--fraco); touch-action: none; user-select: none; }
+  #touchpad:active { border-color: var(--laser); }
+
+  #painel-ensaiar { display: flex; flex-direction: column; gap: 10px; max-height: 52dvh; overflow-y: auto; }
+  #gravar.gravando { border-color: var(--laser); color: var(--laser); font-variant-numeric: tabular-nums; }
+  #ensaio, #revisao { display: grid; gap: 10px; }
+  #etapas { margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--fraco); }
+  #etapas .ok { color: var(--texto); }
+  #etapas .erro { color: var(--erro); }
+  #transcricao { min-height: 120px; resize: vertical; }
+  #aviso-aprovar { margin: 0; font-size: 14px; color: var(--fraco); }
+  #aviso-aprovar:empty { display: none; }
+
+  .navegar { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+  .navegar button { min-height: 68px; font-size: 18px; }
+
+  dialog { width: min(100% - 24px, 480px); border: 1px solid var(--linha); border-radius: 14px; background: var(--fundo); color: var(--texto); padding: 20px; }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  dialog h2 { margin: 0 0 4px; font-size: 20px; }
+  dialog p { margin: 0 0 16px; color: var(--fraco); font-size: 14px; }
+  dialog label { display: grid; gap: 4px; margin-bottom: 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<main id="entrada">
+  <h1>Controle da apresentação</h1>
+  <p>Leia o QR code da apresentação com a câmera ou digite o código.</p>
+  <form id="form-codigo">
+    <input id="codigo" aria-label="Código da sessão" placeholder="XXXX-XXXX" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <button id="conectar" class="principal">Conectar</button>
+    <p id="erro-codigo" class="erro" role="alert"></p>
+  </form>
+  <button class="abrir-config discreto" type="button">Configurar chaves do ensaio</button>
+</main>
+
+<main id="controle" hidden>
+  <div class="barra">
+    <span id="slide" aria-label="Slide atual">–</span>
+    <span id="conexao" class="meio" role="status"></span>
+    <span id="tempo">00:00</span>
+    <button id="timer-zerar" hidden>Zerar</button>
+    <button id="timer-alternar">Iniciar</button>
+  </div>
+
+  <button id="trocar-codigo" hidden>Digitar outro código</button>
+
+  <p id="roteiro"></p>
+
+  <div class="barra">
+    <button id="recarregar" class="discreto">Recarregar roteiro</button>
+    <span class="meio"></span>
+    <button id="fonte-menor" aria-label="Diminuir a fonte">A−</button>
+    <button id="fonte-maior" aria-label="Aumentar a fonte">A+</button>
+  </div>
+
+  <div class="modos" role="radiogroup" aria-label="Modo">
+    <label><input type="radio" name="modo" value="apresentar" autocomplete="off" checked>Apresentar</label>
+    <label><input type="radio" name="modo" value="ensaiar" autocomplete="off">Ensaiar</label>
+  </div>
+
+  <div id="painel-apresentar">
+    <div class="modos pequeno" role="radiogroup" aria-label="Laser">
+      <label><input type="radio" name="laser" value="apontar" autocomplete="off" checked>Apontar</label>
+      <label><input type="radio" name="laser" value="mouse" autocomplete="off">Mouse</label>
+    </div>
+    <div id="touchpad"><span id="dica-laser">Arraste para apontar</span></div>
+  </div>
+
+  <div id="painel-ensaiar" hidden>
+    <button id="entrar-google">Entrar no Google Drive</button>
+    <button id="gravar">Gravar a fala deste slide</button>
+    <p id="erro-gravar" class="erro" role="alert"></p>
+    <div id="ensaio" hidden>
+      <ul id="etapas"></ul>
+      <button id="tentar">Tentar de novo o que falhou</button>
+      <div id="revisao">
+        <textarea id="transcricao" aria-label="Transcrição, editável"></textarea>
+        <button id="aprovar" class="principal">Aprovar roteiro</button>
+        <p id="aviso-aprovar" role="status"></p>
+      </div>
+    </div>
+    <button class="abrir-config discreto" type="button">Configurar chaves do ensaio</button>
+  </div>
+
+  <div class="navegar">
+    <button id="anterior">Voltar</button>
+    <button id="proximo" class="principal">Avançar</button>
+  </div>
+</main>
+
+<dialog id="config">
+  <form id="form-config" method="dialog">
+    <h2>Chaves do ensaio</h2>
+    <p>Ficam só neste celular. Para apresentar, nenhuma é necessária.</p>
+    <label>ID do cliente OAuth do Google
+      <input id="google-client-id" autocomplete="off" spellcheck="false"></label>
+    <label>Chave da Groq
+      <input id="groq-chave" type="password" autocomplete="off"></label>
+    <label>Token do GitHub
+      <input id="github-token" type="password" autocomplete="off"></label>
+    <label>Repositório do GitHub
+      <input id="github-repositorio" placeholder="usuario/repositorio" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <div class="barra">
+      <button value="salvar" class="principal meio">Salvar</button>
+      <button value="cancelar" formnovalidate>Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>
