@@ -18,7 +18,7 @@ subtitle: "Troque este conteúdo em index.qmd"
 
 ## Apontar com o laser
 
-Arraste o dedo no touchpad ou segure o botão e mova o celular.
+Arraste o dedo no touchpad ou segure o botão e gire o celular.
 
 ## Fim
 

@@ -10,7 +10,7 @@ Slides em Quarto (revealjs) e uma página estática que transforma o celular em 
 
 Pareie antes de projetar: enquanto nenhum celular conectou, qualquer pessoa que leia o QR code pode assumir o controle.
 
-Há duas formas de usar o laser: arrastar o dedo na área de toque, ou segurar o botão **Segure e mova o celular para apontar**. No segundo caso, o ponto começa no centro do slide a cada toque. O botão só aparece se o Chrome tiver acesso aos sensores de movimento. Para mudar a sensibilidade, ajuste `GRAUS_NA_LARGURA` em `js/giroscopio.js`: um valor menor deixa o ponto mais rápido.
+Há duas formas de usar o laser: arrastar o dedo na área de toque, ou segurar o botão **Segure e gire o celular para apontar**. No segundo caso, o que conta é girar ou inclinar o aparelho, não deslocá-lo, e o ponto começa no centro do slide a cada toque. O botão só aparece se o Chrome tiver acesso aos sensores de movimento. Para mudar a sensibilidade, ajuste `GRAUS_NA_LARGURA` em `js/giroscopio.js`: um valor menor deixa o ponto mais rápido.
 
 O primeiro celular a parear fica dono da sessão; outros são recusados, mesmo com o código. Para trocar de celular, recarregue a apresentação: um código novo é gerado e o cronômetro volta a zero.
 
@@ -96,7 +96,7 @@ Com a apresentação aberta no notebook e o Chrome para Android no celular:
 - [ ] Parear pelo QR code, avançar, voltar e conferir o número do slide
 - [ ] Iniciar e pausar o cronômetro; os dois mostram o mesmo tempo
 - [ ] Arrastar no touchpad; o ponto acompanha o dedo
-- [ ] Segurar o botão de apontar e mover o celular; o ponto acompanha o movimento
+- [ ] Segurar o botão de apontar e girar o celular; o ponto acompanha o movimento
 - [ ] Deixar o celular parado por alguns minutos; a tela continua acesa
 - [ ] Em **Ensaiar**, entrar no Google, gravar e parar
 - [ ] Conferir `slide-NN.webm` e `slide-NN.txt` no Drive, em `apresentacao-ensaios/AAAA-MM-DD/`

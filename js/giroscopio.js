@@ -4,9 +4,8 @@
 // ou para cima e para baixo move o ponto. As contas usam a orientação completa, então
 // funciona com o celular deitado, inclinado ou em pé.
 
-const GRAUS_NA_LARGURA = 40; // giro que atravessa o slide de um lado ao outro
+const GRAUS_NA_LARGURA = 8; // giro que atravessa o slide de um lado ao outro
 const PROPORCAO = 16 / 9;
-const SUAVIZACAO = 0.4; // 1 = sem suavização; menor = mais estável e mais lento
 
 const RAD = Math.PI / 180;
 const limitar = (n) => Math.min(1, Math.max(0, n));
@@ -38,13 +37,20 @@ export function criarMira(inicial) {
 
   let x = 0.5;
   let y = 0.5;
+  let anterior = { horizontal: 0, vertical: 0 };
   return (leitura) => {
     const atual = eixos(leitura);
     const v = [0, 1, 2].map((i) => mira[0] * atual[0][i] + mira[1] * atual[1][i] + mira[2] * atual[2][i]);
     const horizontal = Math.atan2(escalar(v, direita), escalar(v, frente)) / RAD;
     const vertical = Math.asin(Math.min(1, Math.max(-1, v[2]))) / RAD;
-    x += SUAVIZACAO * (limitar(0.5 + horizontal / GRAUS_NA_LARGURA) - x);
-    y += SUAVIZACAO * (limitar(0.5 - (vertical * PROPORCAO) / GRAUS_NA_LARGURA) - y);
+    // Soma só a variação, como um mouse: depois de bater na borda, o ponto volta assim que
+    // o giro inverte, sem precisar desfazer o excesso.
+    let giro = horizontal - anterior.horizontal;
+    if (giro > 180) giro -= 360;
+    else if (giro < -180) giro += 360;
+    x = limitar(x + giro / GRAUS_NA_LARGURA);
+    y = limitar(y - ((vertical - anterior.vertical) * PROPORCAO) / GRAUS_NA_LARGURA);
+    anterior = { horizontal, vertical };
     return { x, y };
   };
 }
