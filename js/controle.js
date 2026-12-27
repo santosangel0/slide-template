@@ -4,6 +4,7 @@ import {
 } from './protocolo.js';
 import { parear } from './sessao.js';
 import { Cronometro, formatarTempo } from './cronometro.js';
+import { acompanharMovimento, detectarSensor } from './giroscopio.js';
 import { Roteiro, gravarNoGitHub } from './roteiro.js';
 import {
   diaLocal, entrarNoGoogle, enviarAoDrive, iniciarGravacao, temAcessoGoogle, transcrever,
@@ -116,6 +117,7 @@ function aoEstado(estado, motivo) {
 // Recarregar a apresentação gera outro código; o antigo não volta a funcionar.
 $('trocar-codigo').addEventListener('click', () => {
   sessao.encerrar();
+  history.replaceState(null, '', location.pathname);
   $('codigo').value = '';
   falhouAoConectar('');
   $('controle').hidden = true;
@@ -172,13 +174,8 @@ function enviarLaser() {
   sessao.enviar(mensagem.laser(posicao.x, posicao.y, true));
 }
 
-function moverLaser(e) {
-  const area = touchpad.getBoundingClientRect();
-  const limitar = (n) => Math.min(1, Math.max(0, n));
-  posicao = {
-    x: limitar((e.clientX - area.left) / area.width),
-    y: limitar((e.clientY - area.top) / area.height),
-  };
+function moverLaser(nova) {
+  posicao = nova;
   const falta = LASER_INTERVALO_MS - (performance.now() - ultimoEnvio);
   if (falta <= 0) enviarLaser();
   // Garante que a última posição chegue mesmo se o dedo parar dentro do intervalo.
@@ -193,17 +190,49 @@ function soltarLaser() {
   posicao = null;
 }
 
+function posicaoDoDedo(e) {
+  const area = touchpad.getBoundingClientRect();
+  const limitar = (n) => Math.min(1, Math.max(0, n));
+  return {
+    x: limitar((e.clientX - area.left) / area.width),
+    y: limitar((e.clientY - area.top) / area.height),
+  };
+}
+
 touchpad.addEventListener('pointerdown', (e) => {
   if (!e.isPrimary) return;
   touchpad.setPointerCapture(e.pointerId);
-  moverLaser(e);
+  moverLaser(posicaoDoDedo(e));
 });
 touchpad.addEventListener('pointermove', (e) => {
-  if (posicao && e.isPrimary) moverLaser(e);
+  if (posicao && e.isPrimary) moverLaser(posicaoDoDedo(e));
 });
 for (const evento of ['pointerup', 'pointercancel']) {
   touchpad.addEventListener(evento, (e) => e.isPrimary && soltarLaser());
 }
+
+// Laser por movimento: vale enquanto o botão está pressionado, e cada toque recomeça do centro.
+const apontar = $('apontar');
+let pararMovimento = null;
+
+detectarSensor(() => (apontar.hidden = false));
+
+apontar.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary) return;
+  apontar.setPointerCapture(e.pointerId);
+  apontar.classList.add('ativo');
+  pararMovimento = acompanharMovimento(moverLaser);
+});
+for (const evento of ['pointerup', 'pointercancel']) {
+  apontar.addEventListener(evento, () => {
+    pararMovimento?.();
+    pararMovimento = null;
+    apontar.classList.remove('ativo');
+    soltarLaser();
+  });
+}
+// Segurar o dedo não pode abrir o menu do Android.
+apontar.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- Roteiro ---------- */
 
@@ -431,3 +460,12 @@ window.addEventListener('beforeunload', (e) => {
   );
   if (gravacao || pendente) e.preventDefault();
 });
+
+/* ---------- Entrada pelo QR code ---------- */
+
+// O código continua no endereço: se o Android recarregar a aba, ela reconecta sozinha.
+const codigoDoQr = new URLSearchParams(location.hash.slice(1)).get('codigo');
+if (codigoDoQr) {
+  $('codigo').value = codigoDoQr;
+  $('form-codigo').requestSubmit();
+}

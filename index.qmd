@@ -5,9 +5,9 @@ subtitle: "Troque este conteúdo em index.qmd"
 
 ## Parear o celular
 
-1. Abra `controle.html` no celular
-2. Digite o código mostrado na tela
-3. O código some quando o celular conecta
+1. Leia o QR code com a câmera do celular
+2. Se preferir, abra `controle.html` e digite o código
+3. O painel some quando o celular conecta
 
 ## Avançar também passa pelos fragmentos
 
@@ -18,7 +18,7 @@ subtitle: "Troque este conteúdo em index.qmd"
 
 ## Apontar com o laser
 
-Arraste o dedo no touchpad do celular: o ponto aparece aqui.
+Arraste o dedo no touchpad ou segure o botão e mova o celular.
 
 ## Fim
 

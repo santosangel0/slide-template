@@ -19,6 +19,7 @@ function iniciar() {
   const sessao = criarSessao({
     aoCodigo(codigo) {
       tela.codigo.textContent = formatarCodigo(codigo);
+      mostrarQr(tela.qr, enderecoDoControle(codigo));
       tela.aviso.textContent = '';
     },
     aoErro() {
@@ -81,6 +82,23 @@ function iniciar() {
   setInterval(mostrarTempo, 250);
 }
 
+function enderecoDoControle(codigo) {
+  const endereco = new URL('controle.html', location.href);
+  // Depois do #, o código não é enviado ao servidor do site.
+  if (codigo) endereco.hash = `codigo=${codigo}`;
+  return endereco;
+}
+
+function mostrarQr(destino, endereco) {
+  // Sem a biblioteca, ainda dá para digitar o código.
+  if (!window.qrcode) return;
+  const qr = window.qrcode(0, 'M');
+  qr.addData(endereco.href);
+  qr.make();
+  destino.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+  destino.hidden = false;
+}
+
 function montarTela() {
   const estilo = document.createElement('style');
   estilo.textContent = `
@@ -89,6 +107,9 @@ function montarTela() {
     .cr-painel { right: 24px; top: 24px; padding: 16px 22px; border-radius: 10px; background: #16181d; color: #f4f4f2; }
     .cr-painel p { margin: 0; font-size: 16px; line-height: 1.5; }
     .cr-painel .cr-codigo { font: 600 40px/1.3 ui-monospace, Consolas, monospace; letter-spacing: .06em; }
+    .cr-qr { width: 230px; margin: 12px auto 0; border-radius: 6px; overflow: hidden; background: #fff; }
+    .cr-qr[hidden] { display: none; }
+    .cr-qr svg { display: block; width: 100%; height: auto; }
     .cr-tempo { left: 64px; bottom: 12px; font-size: 20px; font-variant-numeric: tabular-nums; opacity: .65; }
     .cr-gravando { left: 20px; top: 16px; font-size: 16px; color: #c41414; }`;
   document.head.append(estilo);
@@ -99,15 +120,18 @@ function montarTela() {
     el.textContent = texto;
     return el;
   };
-  const endereco = new URL('controle.html', location.href);
+  const endereco = enderecoDoControle();
 
   const painel = criar('aside', 'cr-painel');
   const codigo = criar('p', 'cr-codigo', '····-····');
   const aviso = criar('p', 'cr-aviso');
+  const qr = criar('div', 'cr-qr');
+  qr.hidden = true;
   painel.append(
     criar('p', '', 'Controle pelo celular'),
     codigo,
     criar('p', '', endereco.host + endereco.pathname),
+    qr,
     aviso,
   );
   const tempo = criar('div', 'cr-tempo');
@@ -116,5 +140,5 @@ function montarTela() {
   gravando.hidden = true;
 
   document.body.append(painel, tempo, gravando);
-  return { painel, codigo, aviso, tempo, gravando };
+  return { painel, codigo, qr, aviso, tempo, gravando };
 }
