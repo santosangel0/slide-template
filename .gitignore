@@ -1,0 +1,7 @@
+/_site/
+/.quarto/
+/roteiro.json
+**/*.quarto_ipynb
+.claude/
+# O áudio dos ensaios nunca entra no repositório
+*.webm

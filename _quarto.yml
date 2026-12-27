@@ -1,0 +1,24 @@
+project:
+  output-dir: _site
+  # Sem esta lista, o Quarto tentaria renderizar README.md e roteiro/*.md.
+  render:
+    - index.qmd
+  resources:
+    - controle.html
+    - js/*.js
+    - roteiro.json
+
+lang: pt-BR
+
+format:
+  revealjs:
+    theme: [simple]
+    # 16:9: a mesma proporção do touchpad em controle.html
+    width: 1280
+    height: 720
+    slide-number: c/t
+    hash: true
+    include-after-body:
+      - text: |
+          <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu" crossorigin="anonymous"></script>
+          <script type="module" src="js/apresentacao.js"></script>

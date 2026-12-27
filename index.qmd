@@ -1,0 +1,25 @@
+---
+title: "Apresentação de exemplo"
+subtitle: "Troque este conteúdo em index.qmd"
+---
+
+## Parear o celular
+
+1. Abra `controle.html` no celular
+2. Digite o código mostrado na tela
+3. O código some quando o celular conecta
+
+## Avançar também passa pelos fragmentos
+
+::: {.incremental}
+- Cada toque em "avançar" mostra um item
+- Depois do último item, muda o slide
+:::
+
+## Apontar com o laser
+
+Arraste o dedo no touchpad do celular: o ponto aparece aqui.
+
+## Fim
+
+O roteiro deste slide está em `roteiro/slide-05.md`.
